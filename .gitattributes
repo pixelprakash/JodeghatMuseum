@@ -1,0 +1,14 @@
+# Plain git (no LFS): Claude's environment can't reach the LFS server, and the media here
+# stays small (4K panoramas ~3–5 MB each). Keep any single file under 100 MB (GitHub's limit).
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+# Unity YAML: let git merge text
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text eol=lf
+*.meta text eol=lf
+*.mat text eol=lf

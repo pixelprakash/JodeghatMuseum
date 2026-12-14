@@ -1,0 +1,55 @@
+{
+  "title": "Jodeghat Museum",
+  "startNode": "entrance",
+  "mapImage": "",
+  "nodes": [
+    {
+      "id": "entrance", "title": "Entrance", "panorama": "Panoramas/entrance", "yawOffset": 0,
+      "mapX": 0.5, "mapY": 0.08,
+      "links": [ { "target": "hall", "yaw": 0, "pitch": -15 } ],
+      "exhibits": [
+        { "id": "welcome", "yaw": -60, "pitch": 5, "title": "Welcome to Jodeghat",
+          "text": "Placeholder: a short welcome about the Jodeghat Museum and the story it tells. Replace with curator-approved text.",
+          "textTe": "", "textImageTe": "", "audioEn": "", "audioTe": "" }
+      ]
+    },
+    {
+      "id": "hall", "title": "Main Hall", "panorama": "Panoramas/hall", "yawOffset": 0,
+      "mapX": 0.5, "mapY": 0.4,
+      "links": [
+        { "target": "entrance",  "yaw": 180, "pitch": -15 },
+        { "target": "gallery_a", "yaw": -90, "pitch": -12 },
+        { "target": "gallery_b", "yaw": 90,  "pitch": -12 },
+        { "target": "courtyard", "yaw": 0,   "pitch": -12 }
+      ],
+      "exhibits": [
+        { "id": "hall_centrepiece", "yaw": 30, "pitch": 0, "title": "Centrepiece exhibit",
+          "text": "Placeholder description for the main hall exhibit.",
+          "textTe": "", "textImageTe": "", "audioEn": "", "audioTe": "" }
+      ]
+    },
+    {
+      "id": "gallery_a", "title": "Gallery A", "panorama": "Panoramas/gallery_a", "yawOffset": 0,
+      "mapX": 0.18, "mapY": 0.55,
+      "links": [ { "target": "hall", "yaw": 90, "pitch": -12 } ],
+      "exhibits": [
+        { "id": "a1", "yaw": -20, "pitch": 0,  "title": "Exhibit A1", "text": "Placeholder text for exhibit A1.", "textTe": "", "textImageTe": "", "audioEn": "", "audioTe": "" },
+        { "id": "a2", "yaw": -120, "pitch": 5, "title": "Exhibit A2", "text": "Placeholder text for exhibit A2.", "textTe": "", "textImageTe": "", "audioEn": "", "audioTe": "" }
+      ]
+    },
+    {
+      "id": "gallery_b", "title": "Gallery B", "panorama": "Panoramas/gallery_b", "yawOffset": 0,
+      "mapX": 0.82, "mapY": 0.55,
+      "links": [ { "target": "hall", "yaw": -90, "pitch": -12 } ],
+      "exhibits": [
+        { "id": "b1", "yaw": 20, "pitch": 0, "title": "Exhibit B1", "text": "Placeholder text for exhibit B1.", "textTe": "", "textImageTe": "", "audioEn": "", "audioTe": "" }
+      ]
+    },
+    {
+      "id": "courtyard", "title": "Courtyard", "panorama": "Panoramas/courtyard", "yawOffset": 0,
+      "mapX": 0.5, "mapY": 0.85,
+      "links": [ { "target": "hall", "yaw": 180, "pitch": -12 } ],
+      "exhibits": []
+    }
+  ]
+}
