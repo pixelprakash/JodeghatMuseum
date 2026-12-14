@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14120f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23C8200D' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23C8200D'/%3E%3C/svg%3E">
+  <title>Jodeghat Museum · 360° walkthrough · DIC, IIT Hyderabad</title>
+  <meta name="claude:search" content="A 360-degree virtual walkthrough of a museum, built with three.js. Drag to look around, click floor rings to walk between rooms, and click red markers to read and listen about exhibits in English or Telugu. Dark glass controls over a full-screen panorama, with a room map and a VR mode for headsets.">
+  <meta name="description" content="Walk through the Jodeghat Museum in 360°. Look around, move between rooms, and learn about each exhibit in English and Telugu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<!--
+  data-tour:      folder holding tour.json + manifest.json (made by tools/sync_tour.py)
+  data-exit-href: where the Exit button goes. Leave empty to hide it
+                  (when embedded in an iframe, Exit also posts {type:"jodeghat:exit"} to the parent).
+-->
+<body data-tour="tour/" data-exit-href="">
+  <div class="viewer" id="viewer">
+    <canvas class="viewer__canvas" id="canvas" aria-label="360° view of the museum. Drag to look around."></canvas>
+    <div class="hotspots" id="hotspots" aria-label="Places and exhibits in view"></div>
+
+    <!-- top bar -->
+    <div class="bar bar--left">
+      <button type="button" class="pill" id="btn-map" aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+        <span data-i18n="map">Map</span>
+      </button>
+      <button type="button" class="pill" id="btn-lang" aria-label="Language">
+        <span class="lang-opt" data-l="en">EN</span><span class="lang-sep">/</span><span class="lang-opt" data-l="te">తెలుగు</span>
+      </button>
+      <button type="button" class="pill" id="btn-motion" hidden aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+        <span data-i18n="motion">Motion</span>
+      </button>
+      <button type="button" class="pill pill--accent" id="btn-vr" hidden>
+        <svg width="20" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 23 14h-5.5l-2.5-3h-4l-2.5 3H3a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 3 3Z"/></svg>
+        <span data-i18n="vr">View in VR</span>
+      </button>
+    </div>
+    <div class="bar bar--right">
+      <button type="button" class="pill pill--icon" id="btn-fullscreen" aria-label="Full screen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <a class="pill" id="btn-exit" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <span data-i18n="exit">Exit</span>
+      </a>
+    </div>
+
+    <!-- where you are -->
+    <div class="place" id="place" aria-live="polite"></div>
+
+    <!-- exhibit card -->
+    <section class="card" id="card" hidden aria-labelledby="card-title">
+      <button type="button" class="card__close" id="card-close" data-i18n-label="close" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h2 class="card__title" id="card-title"></h2>
+      <div class="card__body" id="card-body"></div>
+      <div class="card__actions">
+        <button type="button" class="card__listen" id="card-listen" hidden>
+          <svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
+          <svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+          <span data-i18n="listen">Listen</span>
+          <span class="card__progress" aria-hidden="true"><span id="card-progress"></span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- map -->
+    <div class="modal" id="map" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+      <div class="modal__panel">
+        <div class="modal__head">
+          <h2 id="map-title" data-i18n="mapTitle">Museum map</h2>
+          <button type="button" class="card__close" id="map-close" data-i18n-label="close" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="map" id="map-area"></div>
+      </div>
+    </div>
+
+    <!-- welcome -->
+    <div class="welcome" id="welcome">
+      <div class="welcome__inner">
+        <p class="welcome__kicker">Design Innovation Centre · IIT Hyderabad</p>
+        <h1 class="welcome__title" id="welcome-title">Jodeghat Museum</h1>
+        <dl class="welcome__how">
+          <dt data-i18n="look">Look</dt><dd data-i18n="lookHow">Drag the picture</dd>
+          <dt data-i18n="move">Move</dt><dd data-i18n="moveHow">Click an arrow to walk to the next room</dd>
+          <dt data-i18n="learn">Learn</dt><dd data-i18n="learnHow">Click a glowing marker to read and listen</dd>
+          <dt data-i18n="map">Map</dt><dd data-i18n="mapHow">Jump to any room</dd>
+        </dl>
+        <div class="welcome__row">
+          <button type="button" class="welcome__enter" id="btn-enter" disabled data-i18n="loading">Loading…</button>
+          <div class="welcome__lang" role="group" aria-label="Language">
+            <button type="button" data-l="en">English</button>
+            <button type="button" data-l="te">తెలుగు</button>
+          </div>
+        </div>
+        <p class="welcome__error" id="welcome-error" hidden></p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="author" id="author" hidden></div>
+  </div>
+
+  <noscript><p style="color:#fff;padding:2rem">This walkthrough needs JavaScript and WebGL.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
